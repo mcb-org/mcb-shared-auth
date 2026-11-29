@@ -139,3 +139,27 @@ test("the caller's address is passed on, so users are not counted as one client"
   await run(authProxy(authUrl).login, { body: {}, ip: "198.51.100.7" });
   assert.equal(seen.headers["x-forwarded-for"], "198.51.100.7");
 });
+
+test("forgot, reset and change password go to their own auth service endpoints", async () => {
+  const proxy = authProxy(authUrl);
+  const cases = [
+    [proxy.forgotPassword, "forgot-password", { email: "a@b.co" }],
+    [
+      proxy.resetPassword,
+      "reset-password",
+      { token: "t", password: "pppppppp" },
+    ],
+    [
+      proxy.changePassword,
+      "change-password",
+      { currentPassword: "a", newPassword: "b" },
+    ],
+  ] as const;
+  for (const [handler, endpoint, body] of cases) {
+    await run(handler, { body, headers: { authorization: "Bearer t" } });
+    assert.equal(seen.method, "POST");
+    assert.equal(seen.url, `/api/v1/auth/auth/${endpoint}`);
+    assert.deepEqual(JSON.parse(seen.body), body);
+    assert.equal(seen.headers.authorization, "Bearer t");
+  }
+});
