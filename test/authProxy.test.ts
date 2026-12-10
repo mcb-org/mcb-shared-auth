@@ -81,13 +81,13 @@ test("login goes to the auth service's login with the caller's body", async () =
     body: { email: "a@b.co", password: "x" },
   });
   assert.equal(seen.method, "POST");
-  assert.equal(seen.url, "/api/v1/auth/auth/login");
+  assert.equal(seen.url, "/api/v1/auth/login");
   assert.deepEqual(JSON.parse(seen.body), { email: "a@b.co", password: "x" });
 });
 
 test("a trailing slash on the service URL does not break the path", async () => {
   await run(authProxy(`${authUrl}/`).refresh, { body: {} });
-  assert.equal(seen.url, "/api/v1/auth/auth/refresh");
+  assert.equal(seen.url, "/api/v1/auth/refresh");
 });
 
 test("the response comes back unchanged, including every Set-Cookie", async () => {
@@ -158,7 +158,7 @@ test("forgot, reset and change password go to their own auth service endpoints",
   for (const [handler, endpoint, body] of cases) {
     await run(handler, { body, headers: { authorization: "Bearer t" } });
     assert.equal(seen.method, "POST");
-    assert.equal(seen.url, `/api/v1/auth/auth/${endpoint}`);
+    assert.equal(seen.url, `/api/v1/auth/${endpoint}`);
     assert.deepEqual(JSON.parse(seen.body), body);
     assert.equal(seen.headers.authorization, "Bearer t");
   }
