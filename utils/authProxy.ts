@@ -15,7 +15,7 @@ const FORWARDED_HEADERS = [
 /**
  * Handlers that let a client expose the auth endpoints under its own prefix
  * (/api/v1/billing/auth/login and so on, plus forgot, reset and change
- * password), so its UI only ever talks to one
+ * password, and the SMS one-time-code endpoints), so its UI only ever talks to one
  * service. They hold no auth logic: each request goes to mcb-auth-service and
  * its response comes back unchanged, including the status, body and any
  * Set-Cookie headers. Only the auth service issues tokens.
@@ -79,5 +79,10 @@ export const authProxy = (
     forgotPassword: forward("forgot-password", "POST"),
     resetPassword: forward("reset-password", "POST"),
     changePassword: forward("change-password", "POST"),
+    // One-time codes by SMS (see mcb-auth-service controllers/otpController.ts).
+    requestLoginCode: forward("otp/request", "POST"),
+    verifyLoginCode: forward("otp/verify", "POST"),
+    requestPhoneVerification: forward("phone/request", "POST"),
+    confirmPhoneVerification: forward("phone/verify", "POST"),
   };
 };
