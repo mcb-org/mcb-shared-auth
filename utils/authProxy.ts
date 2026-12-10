@@ -49,7 +49,7 @@ export const authProxy = (
       let upstream: globalThis.Response;
       let text: string;
       try {
-        upstream = await fetch(`${base}/api/v1/auth/auth/${endpoint}`, {
+        upstream = await fetch(`${base}/api/v1/auth/${endpoint}`, {
           method,
           headers,
           body: method === "POST" ? JSON.stringify(req.body ?? {}) : undefined,
