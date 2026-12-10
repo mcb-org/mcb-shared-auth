@@ -160,9 +160,26 @@ jobs:
             echo "${VERSION} is not on the registry yet."
           fi
 
+      # The registry can lag behind a publish made moments ago (for example
+      # by hand, right before pushing), so the check above may say "not
+      # published" for a version that is. npm then answers 409. That means
+      # the version is already live: nothing is wrong, so it must not fail
+      # the run. Any other publish error still fails it.
       - name: Publish to npm
         if: steps.check.outputs.published == 'false'
-        run: npm publish --access public
+        run: |
+          set +e
+          OUT=$(npm publish --access public 2>&1)
+          CODE=$?
+          echo "$OUT"
+          if [ $CODE -ne 0 ]; then
+            if echo "$OUT" | grep -qiE 'E409|EPUBLISHCONFLICT|cannot publish over|previously published'; then
+              echo "::warning::${{ steps.pkg.outputs.name }}@${{ steps.pkg.outputs.version }} is already on the registry (it was not visible to the check above yet). Nothing to do."
+              echo "Already published (registry lag) - no action taken." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            exit $CODE
+          fi
 
       - name: Confirm the new version is live
         if: steps.check.outputs.published == 'false'
