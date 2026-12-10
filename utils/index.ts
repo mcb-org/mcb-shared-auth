@@ -14,3 +14,4 @@ export * from "./generateTokenId";
 export * from "./ops";
 export * from "./cors";
 export * from "./authProxy";
+export * from "./serviceToken";
