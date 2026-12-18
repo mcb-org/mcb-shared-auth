@@ -10,9 +10,9 @@ name: CI
 #     version finds that version on the registry and is a no-op.
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, poc]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, poc]
   workflow_dispatch:
 
 permissions:
