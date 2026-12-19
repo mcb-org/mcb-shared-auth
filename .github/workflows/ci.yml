@@ -63,6 +63,11 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Build and smoke-check Docker image
+        run: |
+          docker build --tag mcb-shared-auth:ci .
+          docker run --rm mcb-shared-auth:ci
+
       # package.json publishes only dist/, so a build that silently produces
       # nothing would still publish an empty package. This is the one check
       # that catches it before an install fails in a consuming service.
